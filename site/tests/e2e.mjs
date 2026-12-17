@@ -146,21 +146,22 @@ const rp = await rm.newPage();
 await rp.goto(base, { waitUntil: 'load' });
 await rp.waitForTimeout(3000);
 t('reduced motion: hero video not playing', await rp.evaluate(() => { const v = document.querySelector('#hero-video'); return !v || v.paused; }));
-t('reduced motion: play button offered (aria-pressed=true)', (await rp.getAttribute('[data-pause="hero-video"]', 'aria-pressed')) === 'true');
+t('reduced motion: manual cover controls offered', await rp.locator('[data-showcase-next]').isVisible());
 await rm.close();
 
-// ---------- video pause control + off-screen ----------
-await page.goto(base, { waitUntil: 'load' });
+// ---------- case-study video pause control + off-screen ----------
+await page.goto(base + 'projects/restaurant-looks/', { waitUntil: 'load' });
+await page.locator('#p-video').scrollIntoViewIfNeeded();
 await page.waitForTimeout(3500);
-t('hero video plays', await page.evaluate(() => { const v = document.querySelector('#hero-video'); return !!v && !v.paused && v.currentTime > 0; }));
-await page.click('[data-pause="hero-video"]');
-t('pause button pauses', await page.evaluate(() => document.querySelector('#hero-video').paused));
-await page.click('[data-pause="hero-video"]');
+t('project video plays', await page.evaluate(() => { const v = document.querySelector('#p-video'); return !!v && !v.paused && v.currentTime > 0; }));
+await page.click('[data-pause="p-video"]');
+t('pause button pauses', await page.evaluate(() => document.querySelector('#p-video').paused));
+await page.click('[data-pause="p-video"]');
 await page.waitForTimeout(800);
-t('play button resumes', await page.evaluate(() => !document.querySelector('#hero-video').paused));
-await page.evaluate(() => scrollTo(0, document.body.scrollHeight * 0.45));
+t('play button resumes', await page.evaluate(() => !document.querySelector('#p-video').paused));
+await page.evaluate(() => scrollTo(0, 0));
 await page.waitForTimeout(1200);
-t('off-screen hero video is paused', await page.evaluate(() => document.querySelector('#hero-video').paused));
+t('off-screen project video is paused', await page.evaluate(() => document.querySelector('#p-video').paused));
 
 t('no JS errors or console errors in the whole run', errors.length === 0, errors.join(' | '));
 await browser.close();

@@ -24,13 +24,54 @@ if (btn && nav && header) {
   btn.addEventListener('click', () => {
     const open = btn.getAttribute('aria-expanded') !== 'true';
     set(open);
-    if (open) nav.querySelector('a')?.focus();
+    if (open) requestAnimationFrame(() => {
+      if (btn.getAttribute('aria-expanded') === 'true') nav.querySelector('a')?.focus({ preventScroll: true });
+    });
   });
   d.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+    if (e.key === 'Tab' && btn.getAttribute('aria-expanded') === 'true') {
+      const targets = [...header.querySelectorAll('a[href], button:not([disabled])')]
+        .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+      const first = targets[0];
+      const last = targets[targets.length - 1];
+      if (e.shiftKey && d.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && d.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   matchMedia('(min-width: 981px)').addEventListener('change', (m) => m.matches && set(false));
+}
+
+/* Selected-project cover: deliberate, manual navigation; no autoplay timer. */
+const showcase = d.querySelector('[data-showcase]');
+if (showcase) {
+  const slides = [...showcase.querySelectorAll('[data-showcase-slide]')];
+  const captions = [...showcase.querySelectorAll('[data-showcase-caption]')];
+  const controls = showcase.querySelector('[data-showcase-controls]');
+  const index = showcase.querySelector('[data-showcase-index]');
+  let current = 0;
+  const select = (next) => {
+    current = (next + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('is-active', i === current);
+      slide.setAttribute('aria-hidden', String(i !== current));
+      if (i === current) slide.querySelector('img').loading = 'eager';
+    });
+    captions.forEach((caption, i) => { caption.hidden = i !== current; });
+    index.textContent = String(current + 1).padStart(2, '0');
+  };
+  if (slides.length > 1 && controls && index) {
+    controls.hidden = false;
+    showcase.querySelector('[data-showcase-prev]').addEventListener('click', () => select(current - 1));
+    showcase.querySelector('[data-showcase-next]').addEventListener('click', () => select(current + 1));
+    controls.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        select(current + (e.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+  }
 }
 
 /* scroll reveal */

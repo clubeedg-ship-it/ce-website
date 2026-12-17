@@ -14,7 +14,7 @@ const links = [
   { key: 'contact', label: t.navContact, match: ['contact', 'thanks'] },
 ] as const;
 ---
-<header class="header" data-header>
+<header class:list={['header', { 'header--overlay': page.key === 'home' || page.key === 'project' }]} data-header>
   <div class="wrap">
     <a class="logo" href={url(staticRoutes.home[lang])} aria-label={`CuttingEdge, ${t.navHome}`}>
       <img src={logo} alt="" width="93" height="44" />
